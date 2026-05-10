@@ -124,22 +124,30 @@
   <!-- Quick services -->
   <section id="services" class="max-w-7xl mx-auto px-4 -mt-10 relative z-10">
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-      <button onclick="showFeature('ระบบนัดหมายออนไลน์')" class="bg-white soft-card p-5 text-center hover:-translate-y-1 duration-300">
-        <div class="text-4xl mb-2">📅</div>
-        <h3 class="font-bold text-emerald-800">นัดหมายบริการ</h3>
-        <p class="text-xs text-slate-500 mt-1">จองคิว / ติดตามนัด</p>
-      </button>
-      <button onclick="showFeature('ระบบแจ้งเรื่องร้องเรียน')" class="bg-white soft-card p-5 text-center hover:-translate-y-1 duration-300">
-        <div class="text-4xl mb-2">📢</div>
-        <h3 class="font-bold text-emerald-800">ร้องเรียน/ร้องทุกข์</h3>
-        <p class="text-xs text-slate-500 mt-1">แจ้งปัญหาสุขภาพชุมชน</p>
-      </button>
-      <button onclick="showFeature('ระบบคัดกรองสุขภาพ')" class="bg-white soft-card p-5 text-center hover:-translate-y-1 duration-300">
-        <div class="text-4xl mb-2">🩺</div>
-        <h3 class="font-bold text-emerald-800">คัดกรองสุขภาพ</h3>
-        <p class="text-xs text-slate-500 mt-1">NCDs / ผู้สูงอายุ</p>
-      </button>
-      <button onclick="showFeature('ระบบแจ้งเตือนภัยสุขภาพ')" class="bg-white soft-card p-5 text-center hover:-translate-y-1 duration-300">
+<a href="#complaint"
+   class="bg-white soft-card p-5 text-center hover:-translate-y-1 duration-300 block">
+  <div class="text-4xl mb-2">📢</div>
+  <h3 class="font-bold text-emerald-800">ร้องเรียน/ร้องทุกข์</h3>
+  <p class="text-xs text-slate-500 mt-1">แจ้งปัญหาสุขภาพชุมชน</p>
+</a>
+      <a href="https://phuwi2562.github.io/cuenew/"
+   target="_blank"
+   class="bg-white soft-card p-5 text-center hover:-translate-y-1 duration-300 block">
+  <div class="text-4xl mb-2">📅</div>
+  <h3 class="font-bold text-emerald-800">นัดหมายบริการ</h3>
+  <p class="text-xs text-slate-500 mt-1">จองคิว / ติดตามนัด</p>
+</a>
+
+ <a href="https://phuwi2562.github.io/POPSCREENKY59/"
+   target="_blank"
+   class="bg-white soft-card p-5 text-center hover:-translate-y-1 duration-300 block">
+  <div class="text-4xl mb-2">📅</div>
+  <h3 class="font-bold text-emerald-800">คัดกรองสุขภาพ</h3>
+  <p class="text-xs text-slate-500 mt-1">NCDs / ผู้สูงอายุ</p>
+</a>
+
+      <button onclick="showFeature('ระบบแจ้งเตือนภัยสุขภาพ')" 
+      class="bg-white soft-card p-5 text-center hover:-translate-y-1 duration-300">
         <div class="text-4xl mb-2">🚨</div>
         <h3 class="font-bold text-emerald-800">เตือนภัยสุขภาพ</h3>
         <p class="text-xs text-slate-500 mt-1">โรคระบาด / อาหารยา</p>
@@ -465,17 +473,6 @@
       });
     }
 
-    document.getElementById('complaintForm').addEventListener('submit', function(e) {
-      e.preventDefault();
-      Swal.fire({
-        icon: 'success',
-        title: 'บันทึกข้อมูลสำเร็จ',
-        text: 'ตัวอย่าง UI พร้อมเชื่อม Google Sheet ในขั้นตอนถัดไป',
-        confirmButtonColor: '#16a34a'
-      });
-      this.reset();
-    });
-
     let statusChart;
 
     function numberFormat(n) {
@@ -527,26 +524,37 @@
       }
     }
 
+    function getFieldValue(id) {
+      const el = document.getElementById(id) || document.querySelector(`[name="${id}"]`);
+      return el ? String(el.value || '').trim() : '';
+    }
+
     function collectFormData() {
       return {
-        fullName: document.getElementById('fullName').value.trim(),
-        phone: document.getElementById('phone').value.trim(),
-        village: document.getElementById('village').value,
-        topicType: document.getElementById('topicType').value,
-        detail: document.getElementById('detail').value.trim(),
-        recorder: document.getElementById('recorder').value.trim()
+        fullName: getFieldValue('fullName'),
+        phone: getFieldValue('phone'),
+        village: getFieldValue('village'),
+        topicType: getFieldValue('topicType'),
+        detail: getFieldValue('detail'),
+        recorder: getFieldValue('recorder')
       };
     }
 
-    document.getElementById('complaintForm').addEventListener('submit', function(e) {
+    document.getElementById('complaintForm').onsubmit = function(e) {
       e.preventDefault();
 
       const payload = collectFormData();
-      if (!payload.fullName || !payload.phone || !payload.detail) {
+      console.log('Complaint payload:', payload);
+      const missing = [];
+      if (!payload.fullName) missing.push('ชื่อ-สกุล');
+      if (!payload.phone) missing.push('เบอร์โทรศัพท์');
+      if (!payload.detail) missing.push('รายละเอียด');
+
+      if (missing.length) {
         Swal.fire({
           icon: 'warning',
           title: 'กรอกข้อมูลไม่ครบ',
-          text: 'กรุณากรอกชื่อ เบอร์โทร และรายละเอียด',
+          html: 'กรุณากรอกข้อมูล: <b>' + missing.join(', ') + '</b>',
           confirmButtonColor: '#16a34a'
         });
         return;
@@ -1073,7 +1081,7 @@
           confirmButtonColor: '#16a34a'
         });
       }
-    });
+    };
 
 
     let adminToken = sessionStorage.getItem('ADMIN_TOKEN') || '';
